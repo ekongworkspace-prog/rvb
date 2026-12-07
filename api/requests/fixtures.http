@@ -1,0 +1,17 @@
+
+@baseUrl = http://localhost:5000/api/v1
+
+### Health check
+GET {{baseUrl}}/health
+
+### Get live fixtures
+GET {{baseUrl}}/fixtures/live
+
+### Get fixtures by date
+GET {{baseUrl}}/fixtures/date/2026-12-05
+
+### Get fixture details
+GET {{baseUrl}}/fixtures/REPLACE_WITH_FIXTURE_ID
+
+### Get fixture events
+GET {{baseUrl}}/fixtures/REPLACE_WITH_FIXTURE_ID/events
