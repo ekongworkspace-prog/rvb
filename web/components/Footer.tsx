@@ -9,11 +9,11 @@ const Footer = () => {
   
     if (isAuthPage) return ""
   return (
-    <footer className="border-t bg-emerald-500/10 border-slate-800/60 font-mono">
+    <footer className="border-t bg-slate-950 border-slate-800/60 font-mono">
       
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-linear-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
             <Swords className="w-4 h-4 text-slate-950" strokeWidth={2.5} />
           </div>
           <span className="font-bold tracking-tight">RivalBet</span>

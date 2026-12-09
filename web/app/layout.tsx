@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/Footer";
 import { Providers } from "./providers";
+import { Suspense } from "react";
 
 
 const robotoSans = Roboto({
@@ -29,8 +30,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col ">
         <Providers>
-        <Navbar /> {children} <Footer />
-      </Providers>
+          <Suspense fallback={<div className="flex items-center justify-center h-screen">Loading...</div>}>
+            <Navbar />
+            {children}
+            <Footer />
+          </Suspense>
+        </Providers>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
-
+"use client"
 import moment from "moment";
 import Image from "next/image";
+import Link from "next/link";
 import TeamRow from "../TeamRow";
 import type { Fixture } from "@/lib/types/fixtures";
 
@@ -82,7 +83,11 @@ const FixtureCard = ({ event }: { event: Fixture }) => {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-slate-700 transition-colors p-4">
+    <Link
+      href={`/fixtures/${event.id}`}
+      className="block rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-lime-700/60 hover:bg-slate-900 transition-all p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-600"
+      aria-label={`${event.homeTeamName} versus ${event.awayTeamName} - View fixture details`}
+    >
       {/* League + status */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2 min-w-0">
@@ -144,7 +149,7 @@ const FixtureCard = ({ event }: { event: Fixture }) => {
           </span>
         )}
       </div>
-    </div>
+    </Link>
   );
 };
 

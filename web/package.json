@@ -12,6 +12,7 @@
     "@heroui/react": "^3.2.8",
     "@heroui/styles": "^3.2.8",
     "@tanstack/react-query": "^5.108.6",
+    "better-auth": "^1.7.30",
     "lucide-react": "^1.80.0",
     "moment": "^2.31.0",
     "next": "16.4.6",
