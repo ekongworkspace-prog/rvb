@@ -12,8 +12,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.30",
     "@sendgrid/mail": "^8.1.6",
     "axios": "^1.22.0",
     "better-auth": "^1.7.30",

@@ -1,4 +1,3 @@
-import app from "./app.js";
 
 import { env } from "./config/env.js";
 import {
@@ -6,13 +5,23 @@ import {
   disconnectDatabase,
 } from "./config/database.js";
 
+import { createAuth } from "./config/auth.js";
+import { createApp } from "./app.js";
+
 const startServer = async () => {
   try {
+    // Connect to MongoDB first
     await connectDatabase();
+
+    // Initialize Better Auth after the database connection
+    const auth = createAuth();
+
+    // Create Express application
+    const app = createApp(auth);
 
     const server = app.listen(env.PORT, () => {
       console.log(
-        `Rival bet API running on http://localhost:${env.PORT}`
+        `RivalBet API running on http://localhost:${env.PORT}`
       );
     });
 

@@ -16,10 +16,16 @@ const envSchema = z.object({
 
   MONGODB_URI: z.string().min(1),
   MONGODB_DATABASE: z.string().min(1),
+
   GOAL_API_BASE_URL: z.string().url(),
   GOAL_API_KEY: z.string().optional(),
-  BETTER_AUTH_SECRET: z.string().optional(),
-  BETTER_AUTH_URL: z.string().url().optional(),
+
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.string().url(),
+
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  
   SENDGRID_API_KEY: z.string().optional(),
   SENDGRID_FROM_EMAIL: z.string().email().optional(),
   SENDGRID_FROM_NAME: z.string().optional(),

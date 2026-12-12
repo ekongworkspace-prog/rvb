@@ -2,6 +2,7 @@
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
+import { authClient } from "@/lib/auth-client";
 import { Button, Description, FieldError, Form, Input, Label, TextField } from "@heroui/react";
 import { LogIn, Swords } from "lucide-react";
 import { safeReturnTo } from "@/lib/authReturnTo";
@@ -28,10 +29,12 @@ const LoginForm = () => {
     alert(`Form submitted with: ${JSON.stringify(data, null, 2)}`);
   };
 
-  const handleGoogle = () => {
-    // base44.auth.loginWithProvider("google", returnTo);
-    return
-  };
+  const handleGoogleSignIn = async () => {
+     await authClient.signIn.social({
+       provider: "google",
+       callbackURL: "http://localhost:3000/dashboard/profile",
+     });
+   };
 
   return (
     <AuthLayout
@@ -66,7 +69,7 @@ const LoginForm = () => {
         <Button
           variant="outline"
           className="w-full h-12 text-sm  rounded-lg font-semibold mb-6"
-          onClick={handleGoogle}
+          onClick={handleGoogleSignIn}
         >
           <GoogleIcon className="w-5 h-5 mr-2" />
           Continue with Google

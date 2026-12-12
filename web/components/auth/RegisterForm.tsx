@@ -2,8 +2,9 @@
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
+import { authClient } from "@/lib/auth-client";
 import { Button, Description, FieldError, Form, Input, InputOTP, InputOTPGroup, InputOTPSlot, Label, TextField, toast } from "@heroui/react";
-import { Check, Loader2, LogIn, Mail, Swords, UserPlus } from "lucide-react";
+import {  Loader2, Mail, UserPlus } from "lucide-react";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { useState } from "react";
@@ -72,16 +73,11 @@ const handleSubmit = async (e:React.SyntheticEvent<HTMLFormElement>) => {
     }
   };
 
-  const handleGoogle = () => {
-    // base44.auth.loginWithProvider("google", safeReturnTo());
-     toast.success("You have upgraded your plan", {
-              actionProps: {
-                children: "Billing",
-                className: "bg-success text-success-foreground",
-                // onPress: () => toast.close(id),
-              },
-              description: "You can continue using HeroUI Chat",
-            });
+  const handleGoogleSignIn = async () => {
+    await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "http://localhost:3000/dashboard/profile",
+    });
   };
 
     if (showOtp) {
@@ -172,7 +168,7 @@ const handleSubmit = async (e:React.SyntheticEvent<HTMLFormElement>) => {
       <Button
         variant="outline"
         className="w-full h-12 text-sm  rounded-lg font-semibold mb-6"
-        onClick={handleGoogle}
+        onClick={ handleGoogleSignIn}
       >
         <GoogleIcon className="w-5 h-5 mr-2" />
         Continue with Google

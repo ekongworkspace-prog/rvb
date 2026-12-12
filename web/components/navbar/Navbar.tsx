@@ -1,4 +1,5 @@
 "use client"
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@heroui/react";
 import { CalendarDays, HomeIcon, LogOut, Plus, Swords, User } from "lucide-react";
 import Link from "next/link";
@@ -29,11 +30,15 @@ export default function Navbar() {
 
   if (isAuthPage) return
 
-  const handleLogout = async () => {
-    route.push("/authentication/login");
-  };
-
-
+ const handleLogout = async () => {
+  await authClient.signOut({
+    fetchOptions: {
+      onSuccess: () => {
+        route.replace("/authentication/login");
+      },
+    },
+  });
+};
 
   return (
     <header className="sticky font-roboto top-0 z-50 border-b border-slate-800/60 bg-slate-950 backdrop-blur-xl">
@@ -70,7 +75,7 @@ export default function Navbar() {
 
               <div className="flex items-center gap-2">
                 {user && (
-                  <span className="hidden sm:block text-sm text-slate-400 max-w-[140px] truncate">
+                  <span className="hidden sm:block text-sm text-slate-400 max-w-35 truncate">
                     {user.full_name || user.email}
                   </span>
                 )}
