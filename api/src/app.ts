@@ -10,8 +10,11 @@ import { createAuth } from "./config/auth.js";
 
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
+import { requireAuth } from "./middlewares/auth.middleware.js";
 
 import fixtureRoutes from "./routes/fixture.routes.js";
+
+import { createWalletRoutes } from "./routes/wallet.routes.js";
 
 type Auth = ReturnType<typeof createAuth>;
 
@@ -49,8 +52,28 @@ export const createApp = (auth: Auth) => {
     });
   });
 
+  app.get(
+  `${env.API_PREFIX}/auth/me`,
+  requireAuth(auth),
+  (req, res) => {
+    res.status(200).json({
+      success: true,
+      message: "Authenticated user retrieved successfully",
+      data: {
+        user: req.auth!.user,
+      },
+    });
+  }
+);
+
   // Fixture routes
   app.use(`${env.API_PREFIX}/fixtures`, fixtureRoutes);
+
+  // Wallet routes
+  app.use(
+  `${env.API_PREFIX}/wallet`,
+  createWalletRoutes(auth)
+);
 
   // 404 handler
   app.use(notFoundMiddleware);

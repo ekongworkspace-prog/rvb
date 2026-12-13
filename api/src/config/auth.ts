@@ -3,6 +3,7 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import mongoose from "mongoose";
 
 import { env } from "./env.js";
+import { WalletModel } from "../models/wallet.model.js";
 
 export const createAuth = () => {
   const client = mongoose.connection.getClient();
@@ -25,6 +26,27 @@ export const createAuth = () => {
         clientId: env.GOOGLE_CLIENT_ID!,
         clientSecret: env.GOOGLE_CLIENT_SECRET!,
       },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user) => {
+            await WalletModel.updateOne(
+              { userId: user.id },
+              {
+                $setOnInsert: {
+                  userId: user.id,
+                  balance: 0,
+                  lockedBalance: 0,
+                  currency: "NGN",
+                },
+              },
+              { upsert: true }
+            );
+          },
+        },
+      },
+
     },
   });
 };

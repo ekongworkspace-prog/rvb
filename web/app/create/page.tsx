@@ -1,3 +1,4 @@
+
 import CreateChallenge from "@/components/challenge/CreateChallenge";
 import { Suspense } from "react";
 

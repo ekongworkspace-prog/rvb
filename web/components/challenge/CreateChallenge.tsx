@@ -22,7 +22,24 @@ type MarketId = "full-time" | "half-time" | "total-goals" | "both-score";
 interface MarketOption {
     id: string;
     label: string;
+    badge?: string | null;
     opposite: string;
+}
+
+const TeamBadge = ({ badge }: { badge: string | null; }) => {
+    if (!badge) {
+        return (
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800">
+                {badge && (
+                    <img
+                        src={badge}
+                        alt=""
+                        className="w-5 h-5 object-contain"
+                    />
+                )}
+            </div>
+        );
+    }
 }
 
 const MARKETS: {
@@ -54,16 +71,23 @@ const MARKETS: {
 
 function getMarketOptions(
     market: MarketId,
-    homeTeam: string,
-    awayTeam: string
+    homeTeam: {
+        title: string;
+        badge: string | null;
+    },
+    awayTeam: {
+        title: string;
+        badge: string | null;
+    }
 ): MarketOption[] {
     switch (market) {
         case "full-time":
             return [
                 {
                     id: "home",
-                    label: `${homeTeam} to win`,
-                    opposite: `${homeTeam} not to win`,
+                    label: `${homeTeam.title} to win `,
+                    badge: homeTeam.badge,
+                    opposite: `${homeTeam.title} not to win`,
                 },
                 {
                     id: "draw",
@@ -72,8 +96,9 @@ function getMarketOptions(
                 },
                 {
                     id: "away",
-                    label: `${awayTeam} to win`,
-                    opposite: `${awayTeam} not to win`,
+                    label: `${awayTeam.title} to win `,
+                    badge: awayTeam.badge,
+                    opposite: `${awayTeam.title} not to win`,
                 },
             ];
 
@@ -81,8 +106,9 @@ function getMarketOptions(
             return [
                 {
                     id: "home",
-                    label: `${homeTeam} leading at half-time`,
-                    opposite: `${homeTeam} not leading at half-time`,
+                    label: `${homeTeam.title} leading at half-time`,
+                    badge: homeTeam.badge,
+                    opposite: `${homeTeam.title} not leading at half-time`,
                 },
                 {
                     id: "draw",
@@ -91,8 +117,9 @@ function getMarketOptions(
                 },
                 {
                     id: "away",
-                    label: `${awayTeam} leading at half-time`,
-                    opposite: `${awayTeam} not leading at half-time`,
+                    label: `${awayTeam.title} leading at half-time`,
+                    badge: awayTeam.badge,
+                    opposite: `${awayTeam.title} not leading at half-time`,
                 },
             ];
 
@@ -166,11 +193,18 @@ export default function CreateChallenge() {
 
     const fixture = fixtureResponse?.data;
 
+
     const options = fixture
         ? getMarketOptions(
             market,
-            fixture.homeTeamName,
-            fixture.awayTeamName
+            {
+                title: fixture.homeTeamName,
+                badge: fixture.teamHomeBadge,
+            },
+            {
+                title: fixture.awayTeamName,
+                badge: fixture.teamAwayBadge,
+            }
         )
         : [];
 
@@ -257,10 +291,10 @@ export default function CreateChallenge() {
                     </button>
 
                     <Link
-                        href="/matches"
+                        href="/fixtures"
                         className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-slate-800"
                     >
-                        Back to matches
+                        Back to fixtures
                     </Link>
                 </div>
             </div>
@@ -344,6 +378,7 @@ export default function CreateChallenge() {
                                                 }`}
                                         >
                                             {item.label}
+
                                         </span>
 
                                         {active && (
@@ -387,9 +422,16 @@ export default function CreateChallenge() {
                                         }`}
                                 >
                                     <span
-                                        className={`text-sm font-semibold ${active ? "text-emerald-400" : "text-slate-200"
+                                        className={`text-sm font-semibold ${active ? "text-emerald-400" : "text-slate-200 flex items-center gap-2"
                                             }`}
                                     >
+                                        {option?.badge && (
+                                            <img
+                                                src={option.badge}
+                                                alt=""
+                                                className="w-5 h-5 object-contain"
+                                            />
+                                        )}
                                         {option.label}
                                     </span>
 

@@ -3,8 +3,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 import { authClient } from "@/lib/auth-client";
-import { Button, Description, FieldError, Form, Input, Label, TextField } from "@heroui/react";
-import { LogIn, Swords } from "lucide-react";
+import { Button, Description, FieldError, Form, Input, InputGroup, Label, TextField } from "@heroui/react";
+import { Eye, EyeClosed, LogIn, Swords } from "lucide-react";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { useState } from "react";
@@ -13,6 +13,8 @@ import GoogleIcon from "../GoogleIcon";
 const LoginForm = () => {
   const searchParams = useSearchParams();
   const returnTo = safeReturnTo(searchParams.get("returnTo") || "");
+  
+    const [isVisible, setIsVisible] = useState(false);
 
 
   const [error, setError] = useState("");
@@ -107,35 +109,49 @@ const LoginForm = () => {
             <FieldError />
           </TextField>
           <TextField
-            isRequired
-            minLength={8}
-            name="password"
-            type="password"
-            validate={(value) => {
-              if (value.length < 8) {
-                return "Password must be at least 8 characters";
-              }
-              if (!/[A-Z]/.test(value)) {
-                return "Password must contain at least one uppercase letter";
-              }
-              if (!/[0-9]/.test(value)) {
-                return "Password must contain at least one number";
-              }
-              return null;
-            }}
-          >
-
-            <div className="flex items-center justify-between">
-              <Label className="font-semibold">Password</Label>
-              <Link href="/authentication/forgot-password" className="text-xs text-primary hover:underline">
-                Forgot password?
-              </Link>
-            </div>
-
-            <Input placeholder="Enter your password" className={"ring-success pl-4 h-12 rounded-lg"} />
-            <Description>Must be at least 8 characters with 1 uppercase and 1 number</Description>
-            <FieldError />
-          </TextField>
+                      isRequired
+                      minLength={8}
+                      name="password"
+                      validate={(value) => {
+                        if (value.length < 8) {
+                          return "Password must be at least 8 characters";
+                        }
+                        if (!/[A-Z]/.test(value)) {
+                          return "Password must contain at least one uppercase letter";
+                        }
+                        if (!/[0-9]/.test(value)) {
+                          return "Password must contain at least one number";
+                        }
+                        return null;
+                      }}
+                    >
+                      <Label className="font-semibold">Password</Label>
+                      <InputGroup className="ring-success h-12 rounded-lg">
+                        <InputGroup.Input
+                          className="pl-4"
+                          placeholder="Enter your password"
+                          type={isVisible ? "text" : "password"}
+                        />
+          
+                        <InputGroup.Suffix className="pr-2">
+                          <Button
+                            isIconOnly
+                            aria-label={isVisible ? "Hide password" : "Show password"}
+                            size="sm"
+                            type="button"
+                            variant="ghost"
+                            onPress={() => setIsVisible((prev) => !prev)}
+                          >
+                            {isVisible ? <EyeClosed className="size-4" /> : <Eye className="size-4" />}
+                          </Button>
+                        </InputGroup.Suffix>
+                      </InputGroup>
+          
+                      <Description>
+                        Must be at least 8 characters with 1 uppercase and 1 number
+                      </Description>
+                      <FieldError />
+                    </TextField>
           <div className="flex gap-2">
             <Button type="submit" className={"bg-success rounded-lg h-12 w-full font-semibold"}>
               {/* <Check /> */}

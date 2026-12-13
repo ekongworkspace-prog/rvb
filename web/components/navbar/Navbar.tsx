@@ -1,13 +1,14 @@
 "use client"
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@heroui/react";
-import { CalendarDays, HomeIcon, LogOut, Plus, Swords, User } from "lucide-react";
+import { CalendarDays, HomeIcon, LogOut, Plus, Swords, User, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 // import { useAuth } from "@/lib/AuthContext";
 
 export default function Navbar() {
-  //   const { isAuthenticated } = useAuth();
+  const { data: session } =  authClient.useSession();
+     
   const route = useRouter()
 
 
@@ -15,15 +16,12 @@ export default function Navbar() {
   const pathname = usePathname()
   const isAuthPage = pathname.startsWith('/authentication')
 
-  const user = {
-    full_name: "Ekong Emmanuel",
-    email: "ekong@gmail.com"
-  };
+ 
 
   const navItems = [
     { to: "/dashboard", label: "Rivalries", icon: HomeIcon },
     { to: "/fixtures", label: "Fixtures", icon: CalendarDays },
-    { to: "/open-bet", label: "Open a Bet", icon: Plus },
+    { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
     { to: "/dashboard/profile", label: "My Bets", icon: User },
   ];
 
@@ -74,9 +72,9 @@ export default function Navbar() {
               </nav>
 
               <div className="flex items-center gap-2">
-                {user && (
+                {session?.user && (
                   <span className="hidden sm:block text-sm text-slate-400 max-w-35 truncate">
-                    {user.full_name || user.email}
+                    {session.user.name || session.user.email}
                   </span>
                 )}
                 <Button

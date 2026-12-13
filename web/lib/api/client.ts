@@ -14,6 +14,7 @@ export async function apiClient<T>(
       "Content-Type": "application/json",
       ...options?.headers,
     },
+    credentials: "include"
   });
 
   if (!response.ok) {
