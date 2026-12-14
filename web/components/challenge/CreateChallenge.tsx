@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -16,6 +15,9 @@ import {
 } from "lucide-react";
 
 import { useFixture } from "@/lib/queries/fixtures";
+import { useCreateChallenge } from "@/lib/hooks/use-challenges";
+import type { ChallengeSelection } from "@/lib/types/challenges";
+
 
 type MarketId = "full-time" | "half-time" | "total-goals" | "both-score";
 
@@ -191,6 +193,13 @@ export default function CreateChallenge() {
     const [stake, setStake] = useState("");
     const [showPreview, setShowPreview] = useState(false);
 
+    const createChallenge = useCreateChallenge();
+
+    const submissionKeyRef = useRef<{
+        signature: string;
+        key: string;
+    } | null>(null);
+
     const fixture = fixtureResponse?.data;
 
 
@@ -232,6 +241,43 @@ export default function CreateChallenge() {
         if (!selectedPrediction || !validStake) return;
 
         setShowPreview(true);
+    }
+
+    async function handleCreateChallenge() {
+        if (!selectedPrediction || !validStake || !fixture) return;
+
+        const stakeInKobo = Math.round(stakeAmount * 100);
+
+        if (!Number.isSafeInteger(stakeInKobo) || stakeInKobo <= 0) {
+            return;
+        }
+
+        const payload = {
+            fixtureId: fixture.id,
+            market,
+            selection: selectedOption as ChallengeSelection,
+            stake: stakeInKobo,
+        };
+
+        const signature = JSON.stringify(payload);
+
+        if (submissionKeyRef.current?.signature !== signature) {
+            submissionKeyRef.current = {
+                signature,
+                key: crypto.randomUUID(),
+            };
+        }
+
+        try {
+            await createChallenge.mutateAsync({
+                payload,
+                idempotencyKey: submissionKeyRef.current.key,
+            });
+
+            submissionKeyRef.current = null;
+        } catch {
+            // The mutation error is displayed in the preview below.
+        }
     }
 
     if (!fixtureId) {
@@ -584,7 +630,7 @@ export default function CreateChallenge() {
                     </div>
 
                     <p className="mt-1 text-sm text-slate-400">
-                        Review the details before connecting challenge creation.
+                        Review your challenge details before submitting.
                     </p>
 
                     <div className="mt-5 space-y-4">
@@ -633,10 +679,51 @@ export default function CreateChallenge() {
                         </div>
                     </div>
 
-                    <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs leading-relaxed text-slate-400">
-                        This is a UI preview only. No funds have been reserved and no
-                        challenge has been created.
-                    </div>
+                    {createChallenge.isSuccess ? (
+                        <div className="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
+                            <div className="flex items-center gap-2 text-emerald-400">
+                                <CheckCircle2 className="h-5 w-5" />
+                                <p className="font-semibold">Challenge created successfully!</p>
+                            </div>
+
+                            <p className="mt-2 text-sm text-slate-400">
+                                Your opening stake has been reserved.
+                            </p>
+
+                            <p className="mt-2 text-xs text-slate-500">
+                                Challenge ID: {createChallenge.data.data._id}
+                            </p>
+                        </div>
+                    ) : (
+                        <>
+                            {createChallenge.isError && (
+                                <div className="mt-5 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-400">
+                                    {createChallenge.error.message}
+                                </div>
+                            )}
+
+                            <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs leading-relaxed text-slate-400">
+                                Your stake will be reserved from your available wallet
+                                balance when you create this challenge.
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={handleCreateChallenge}
+                                disabled={createChallenge.isPending}
+                                className="mt-5 flex w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-4 text-sm font-bold text-slate-950 transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {createChallenge.isPending ? (
+                                    "Creating challenge..."
+                                ) : (
+                                    <>
+                                        Create challenge
+                                        <Swords className="ml-2 h-4 w-4" />
+                                    </>
+                                )}
+                            </button>
+                        </>
+                    )}
                 </section>
             )}
         </div>

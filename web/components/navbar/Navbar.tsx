@@ -21,6 +21,7 @@ export default function Navbar() {
   const navItems = [
     { to: "/dashboard", label: "Rivalries", icon: HomeIcon },
     { to: "/fixtures", label: "Fixtures", icon: CalendarDays },
+    { to: "/open-bets", label: "Open Bets", icon: Swords },
     { to: "/dashboard/wallet", label: "Wallet", icon: Wallet },
     { to: "/dashboard/profile", label: "My Bets", icon: User },
   ];

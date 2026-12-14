@@ -15,6 +15,7 @@ import { requireAuth } from "./middlewares/auth.middleware.js";
 import fixtureRoutes from "./routes/fixture.routes.js";
 
 import { createWalletRoutes } from "./routes/wallet.routes.js";
+import { createChallengeRoutes } from "./routes/challenge.routes.js";
 
 type Auth = ReturnType<typeof createAuth>;
 
@@ -73,6 +74,13 @@ export const createApp = (auth: Auth) => {
   app.use(
   `${env.API_PREFIX}/wallet`,
   createWalletRoutes(auth)
+);
+
+// Challenge routes 
+// Challenge routes
+app.use(
+  `${env.API_PREFIX}/challenges`,
+  createChallengeRoutes(auth)
 );
 
   // 404 handler

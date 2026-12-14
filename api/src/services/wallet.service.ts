@@ -8,6 +8,7 @@ import type { WalletTransactionType } from "../models/wallet-transaction.model.j
 
 import { ApiError } from "../utils/api-error.js";
 import { randomUUID } from "node:crypto";
+import { ClientSession } from "mongoose";
 
 type WalletOperation = {
   userId: string;
@@ -303,6 +304,108 @@ class WalletService {
         total,
         totalPages: Math.ceil(total / pageSize),
       },
+    };
+  }
+
+  /**
+   * Reserves funds inside a transaction managed by another service.
+   * The caller is responsible for starting and committing the session.
+   */
+  async reserveInSession(
+    session: ClientSession,
+    userId: string,
+    amount: number,
+    idempotencyKey: string,
+    description = "Challenge stake reserved"
+  ) {
+    this.validateInput(amount, idempotencyKey);
+
+    const existingTransaction =
+      await WalletTransactionModel.findOne({
+        idempotencyKey,
+      }).session(session);
+
+    if (existingTransaction) {
+      if (
+        existingTransaction.userId !== userId ||
+        existingTransaction.type !== "RESERVE" ||
+        existingTransaction.amount !== amount
+      ) {
+        throw new ApiError(
+          409,
+          "Idempotency key has already been used for another operation"
+        );
+      }
+
+      const existingWallet = await WalletModel.findById(
+        existingTransaction.walletId
+      ).session(session);
+
+      if (!existingWallet) {
+        throw new ApiError(404, "Wallet not found");
+      }
+
+      return {
+        wallet: existingWallet,
+        transaction: existingTransaction,
+      };
+    }
+
+    const wallet = await WalletModel.findOneAndUpdate(
+      {
+        userId,
+        balance: { $gte: amount },
+      },
+      {
+        $inc: {
+          balance: -amount,
+          lockedBalance: amount,
+        },
+      },
+      {
+        new: true,
+        session,
+        runValidators: true,
+      }
+    );
+
+    if (!wallet) {
+      const walletExists = await WalletModel.exists({
+        userId,
+      }).session(session);
+
+      if (!walletExists) {
+        throw new ApiError(404, "Wallet not found");
+      }
+
+      throw new ApiError(
+        400,
+        "Insufficient available balance"
+      );
+    }
+
+    const [transaction] =
+      await WalletTransactionModel.create(
+        [
+          {
+            walletId: wallet._id,
+            userId,
+            type: "RESERVE",
+            amount,
+            status: "COMPLETED",
+            reference: randomUUID(),
+            idempotencyKey,
+            description,
+            availableBalanceAfter: wallet.balance,
+            lockedBalanceAfter: wallet.lockedBalance,
+          },
+        ],
+        { session }
+      );
+
+    return {
+      wallet,
+      transaction,
     };
   }
 

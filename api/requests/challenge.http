@@ -1,0 +1,14 @@
+### Create a challenge
+@authCookie = better-auth.session_token=bFqwyB9JxycDb7wQ1xbOVwM9v6WYRV1m.CCA8JS+5ke6y6v1nBfz9TCuiXezQYm/eiRyb+6Z5qC8=
+
+POST http://localhost:5000/api/v1/challenges
+Content-Type: application/json
+Idempotency-Key: {{$guid}}
+Cookie: {{authCookie}}
+
+{
+  "fixtureId": "cmu74kfk9pd4wqu07m4xym410",
+  "market": "full-time",
+  "selection": "home",
+  "stake": 100000
+}
