@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-query";
 
 import { challengesApi } from "@/lib/api/challenges";
-import { GetChallengesParams } from "../types/challenges";
+import { GetChallengesParams, GetMyStakesParams } from "../types/challenges";
 
 export const challengeKeys = {
   all: ["challenges"] as const,
@@ -84,5 +84,14 @@ export function useChallenge(challengeId: string) {
     queryKey: [...challengeKeys.all, "detail", challengeId],
     queryFn: () => challengesApi.getById(challengeId),
     enabled: Boolean(challengeId),
+  });
+}
+
+export function useMyStakes(
+  params: GetMyStakesParams = {}
+) {
+  return useQuery({
+    queryKey: [...challengeKeys.all, "mine", params],
+    queryFn: () => challengesApi.getMyStakes(params),
   });
 }

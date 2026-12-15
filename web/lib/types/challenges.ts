@@ -19,6 +19,14 @@ export type ChallengeStatus =
   | "CANCELLED"
   | "SETTLED";
 
+export type ChallengeParticipantSide = "BACK" | "OPPOSE";
+
+export type ChallengeParticipantStatus =
+  | "ACTIVE"
+  | "WON"
+  | "LOST"
+  | "REFUNDED";
+
 export interface Challenge {
   _id: string;
   creatorId: string;
@@ -90,4 +98,38 @@ export interface GetChallengesParams {
   status?: ChallengeStatus;
   market?: ChallengeMarket;
   fixtureId?: string;
+}
+
+
+export interface MyStake {
+  _id: string;
+  challengeId: string;
+  userId: string;
+  side: ChallengeParticipantSide;
+  amount: number;
+  status: ChallengeParticipantStatus;
+  idempotencyKey: string;
+  walletTransactionId: string;
+  createdAt: string;
+  updatedAt: string;
+  challenge: Challenge | null;
+}
+
+export interface MyStakesResponse {
+  success: boolean;
+  message: string;
+  data: {
+    stakes: MyStake[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  };
+}
+
+export interface GetMyStakesParams {
+  page?: number;
+  limit?: number;
 }

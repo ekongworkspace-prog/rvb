@@ -296,7 +296,7 @@ export default function CreateChallenge() {
                 </p>
 
                 <Link
-                    href="/matches"
+                    href="/fixtures"
                     className="mt-6 inline-flex items-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-emerald-500"
                 >
                     Go to Match Centre

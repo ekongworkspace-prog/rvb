@@ -558,72 +558,136 @@ class ChallengeService {
     }
 
     async getChallenges(input: GetChallengesInput) {
-    const {
-        page,
-        limit,
-        status,
-        market,
-        fixtureId,
-    } = input;
-
-    if (
-        !Number.isSafeInteger(page) ||
-        page < 1 ||
-        !Number.isSafeInteger(limit) ||
-        limit < 1 ||
-        limit > 50
-    ) {
-        throw new ApiError(400, "Invalid pagination parameters");
-    }
-
-    const filter: Record<string, unknown> = {
-        status: status ?? "OPEN",
-    };
-
-    if (market) {
-        filter.market = market;
-    }
-
-    if (fixtureId) {
-        filter.fixtureId = fixtureId;
-    }
-
-    const skip = (page - 1) * limit;
-
-    const [challenges, total] = await Promise.all([
-        ChallengeModel.find(filter)
-            .sort({ createdAt: -1 })
-            .skip(skip)
-            .limit(limit)
-            .lean(),
-
-        ChallengeModel.countDocuments(filter),
-    ]);
-
-    return {
-        challenges,
-        pagination: {
+        const {
             page,
             limit,
-            total,
-            totalPages: Math.ceil(total / limit),
-        },
-    };
-}
+            status,
+            market,
+            fixtureId,
+        } = input;
 
-async getChallengeById(challengeId: string) {
-    if (!mongoose.Types.ObjectId.isValid(challengeId)) {
-        throw new ApiError(400, "Invalid challenge ID");
+        if (
+            !Number.isSafeInteger(page) ||
+            page < 1 ||
+            !Number.isSafeInteger(limit) ||
+            limit < 1 ||
+            limit > 50
+        ) {
+            throw new ApiError(400, "Invalid pagination parameters");
+        }
+
+        const filter: Record<string, unknown> = {
+            status: status ?? "OPEN",
+        };
+
+        if (market) {
+            filter.market = market;
+        }
+
+        if (fixtureId) {
+            filter.fixtureId = fixtureId;
+        }
+
+        const skip = (page - 1) * limit;
+
+        const [challenges, total] = await Promise.all([
+            ChallengeModel.find(filter)
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+                .lean(),
+
+            ChallengeModel.countDocuments(filter),
+        ]);
+
+        return {
+            challenges,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            },
+        };
     }
 
-    const challenge = await ChallengeModel.findById(challengeId).lean();
+    async getChallengeById(challengeId: string) {
+        if (!mongoose.Types.ObjectId.isValid(challengeId)) {
+            throw new ApiError(400, "Invalid challenge ID");
+        }
 
-    if (!challenge) {
-        throw new ApiError(404, "Challenge not found");
+        const challenge = await ChallengeModel.findById(challengeId).lean();
+
+        if (!challenge) {
+            throw new ApiError(404, "Challenge not found");
+        }
+
+        return challenge;
     }
 
-    return challenge;
-}
+
+    async getMyStakes(
+        userId: string,
+        page: number,
+        limit: number,
+        side?: "BACK" | "OPPOSE"
+    ) {
+        if (
+            !Number.isSafeInteger(page) ||
+            page < 1 ||
+            !Number.isSafeInteger(limit) ||
+            limit < 1 ||
+            limit > 50
+        ) {
+            throw new ApiError(400, "Invalid pagination parameters");
+        }
+
+        const skip = (page - 1) * limit;
+
+        const [participants, total] = await Promise.all([
+            ChallengeParticipantModel.find({  userId,
+  ...(side ? { side } : {}), })
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+                .lean(),
+
+            ChallengeParticipantModel.countDocuments({  userId,
+  ...(side ? { side } : {}), }),
+        ]);
+
+        const challengeIds = participants.map(
+            (participant) => participant.challengeId
+        );
+
+        const challenges = await ChallengeModel.find({
+            _id: { $in: challengeIds },
+        }).lean();
+
+        const challengeMap = new Map(
+            challenges.map((challenge) => [
+                String(challenge._id),
+                challenge,
+            ])
+        );
+
+        const stakes = participants.map((participant) => ({
+            ...participant,
+            challenge:
+                challengeMap.get(String(participant.challengeId)) ?? null,
+        }));
+
+        return {
+            stakes,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+            },
+        };
+    }
+
 }
 
 export const challengeService = new ChallengeService();

@@ -5,6 +5,8 @@ import type {
   ChallengesListResponse,
   CreateChallengePayload,
   GetChallengesParams,
+  GetMyStakesParams,
+  MyStakesResponse,
   OpposeChallengePayload,
 } from "@/lib/types/challenges";
 
@@ -43,23 +45,39 @@ export const challengesApi = {
   },
 
   getAll: (params: GetChallengesParams = {}) => {
-  const searchParams = new URLSearchParams();
+    const searchParams = new URLSearchParams();
 
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined) {
-      searchParams.set(key, String(value));
-    }
-  });
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined) {
+        searchParams.set(key, String(value));
+      }
+    });
 
-  const query = searchParams.toString();
+    const query = searchParams.toString();
 
-  return apiClient<ChallengesListResponse>(
-    `/api/v1/challenges${query ? `?${query}` : ""}`
-  );
-},
+    return apiClient<ChallengesListResponse>(
+      `/api/v1/challenges${query ? `?${query}` : ""}`
+    );
+  },
 
-getById: (challengeId: string) =>
-  apiClient<ChallengeResponse>(
-    `/api/v1/challenges/${challengeId}`
-  ),
+  getById: (challengeId: string) =>
+    apiClient<ChallengeResponse>(
+      `/api/v1/challenges/${challengeId}`
+    ),
+
+  getMyStakes: (params: GetMyStakesParams = {}) => {
+    const searchParams = new URLSearchParams();
+
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined) {
+        searchParams.set(key, String(value));
+      }
+    });
+
+    const query = searchParams.toString();
+
+    return apiClient<MyStakesResponse>(
+      `/api/v1/challenges/mine${query ? `?${query}` : ""}`
+    );
+  },
 };

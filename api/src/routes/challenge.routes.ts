@@ -19,6 +19,14 @@ export const createChallengeRoutes = (auth: Auth) => {
 );
 
 router.get(
+  "/mine",
+  requireAuth(auth),
+  asyncHandler((req, res) =>
+    challengeController.getMyStakes(req, res)
+  )
+);
+
+router.get(
   "/:id",
   asyncHandler((req, res) =>
     challengeController.getChallengeById(req, res)

@@ -199,7 +199,7 @@ export default function ChallengeDetailsPage() {
       <div className="mx-auto w-full max-w-5xl">
 
         <Link
-          href="/challenges"
+          href="/open-bets"
           className="mb-8 inline-flex text-sm text-slate-400 transition hover:text-white"
         >
           ← Back to challenges
