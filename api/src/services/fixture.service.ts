@@ -9,6 +9,23 @@ class FixtureService {
     return fixtures ?? [];
   }
 
+  async getResultsByDate(date: string) {
+    const results =
+      await goalApiService.getResultsByDate(date);
+
+    return results ?? [];
+  }
+
+  async getTodaysResults() {
+    const results = await goalApiService.getTodaysResults();
+    return results ?? [];
+  }
+
+  async getYesterdaysResults() {
+    const results = await goalApiService.getYesterdaysResults();
+    return results ?? [];
+  }
+  
   async getFixturesByDate(date: string) {
     const fixtures =
       await goalApiService.getFixturesByDate(date);

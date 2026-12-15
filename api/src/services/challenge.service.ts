@@ -162,6 +162,38 @@ class ChallengeService {
         }
     }
 
+      private createFixtureSnapshot(
+    fixture: NonNullable<
+        Awaited<ReturnType<typeof fixtureService.getFixtureById>>
+    >
+): ChallengeFixture {
+    const fixtureSnapshot: ChallengeFixture = {
+        homeTeamId: fixture.homeTeamId,
+        homeTeamName: fixture.homeTeamName,
+        homeTeamBadge: fixture.teamHomeBadge,
+
+        awayTeamId: fixture.awayTeamId,
+        awayTeamName: fixture.awayTeamName,
+        awayTeamBadge: fixture.teamAwayBadge,
+
+        leagueName: fixture.leagueName,
+        leagueLogo: fixture.leagueLogo,
+
+        kickoffUtc: new Date(fixture.kickoffUtc),
+
+        homeTeamScore: fixture.homeTeamScore,
+        awayTeamScore: fixture.awayTeamScore,
+        matchMinute: fixture.matchMinute,
+        matchStatus: fixture.matchStatus,
+    };
+
+    if (!Number.isFinite(fixtureSnapshot.kickoffUtc.getTime())) {
+        throw new ApiError(400, "Fixture kickoff time is invalid");
+    }
+
+    return fixtureSnapshot;
+}
+
     async createChallenge(input: CreateChallengeInput) {
         this.validateInput(input);
 
@@ -205,25 +237,26 @@ class ChallengeService {
         }
         this.validateFixtureStatus(fixture.matchStatus);
 
-        const fixtureSnapshot: ChallengeFixture = {
-            homeTeamId: fixture.homeTeamId,
-            homeTeamName: fixture.homeTeamName,
-            homeTeamBadge: fixture.teamHomeBadge,
+        // const fixtureSnapshot: ChallengeFixture = {
+        //     homeTeamId: fixture.homeTeamId,
+        //     homeTeamName: fixture.homeTeamName,
+        //     homeTeamBadge: fixture.teamHomeBadge,
 
-            awayTeamId: fixture.awayTeamId,
-            awayTeamName: fixture.awayTeamName,
-            awayTeamBadge: fixture.teamAwayBadge,
+        //     awayTeamId: fixture.awayTeamId,
+        //     awayTeamName: fixture.awayTeamName,
+        //     awayTeamBadge: fixture.teamAwayBadge,
 
-            leagueName: fixture.leagueName,
-            leagueLogo: fixture.leagueLogo,
+        //     leagueName: fixture.leagueName,
+        //     leagueLogo: fixture.leagueLogo,
 
-            kickoffUtc: new Date(fixture.kickoffUtc),
+        //     kickoffUtc: new Date(fixture.kickoffUtc),
 
-            homeTeamScore: fixture.homeTeamScore,
-            awayTeamScore: fixture.awayTeamScore,
-            matchMinute: fixture.matchMinute,
-            matchStatus: fixture.matchStatus,
-        };
+        //     homeTeamScore: fixture.homeTeamScore,
+        //     awayTeamScore: fixture.awayTeamScore,
+        //     matchMinute: fixture.matchMinute,
+        //     matchStatus: fixture.matchStatus,
+        // };
+        const fixtureSnapshot = this.createFixtureSnapshot(fixture);
 
         if (
             !Number.isFinite(fixtureSnapshot.kickoffUtc.getTime())
@@ -333,6 +366,8 @@ class ChallengeService {
             await session.endSession();
         }
     }
+
+  
 
     async opposeChallenge(input: OpposeChallengeInput) {
         this.validateOpposeInput(input);

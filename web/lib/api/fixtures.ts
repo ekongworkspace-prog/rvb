@@ -18,6 +18,24 @@ export const fixturesApi = {
     );
   },
 
+  getTodaysResults: () => {
+    return apiClient<FixturesResponse>(
+      "/api/v1/fixtures/results/today"
+    );
+  },
+
+  getYesterdaysResults: () => {
+    return apiClient<FixturesResponse>(
+      "/api/v1/fixtures/results/yesterday"
+    );
+  },
+
+  getResultsByDate: (date: string) => {
+    return apiClient<FixturesResponse>(
+      `/api/v1/fixtures/results/date/${date}`
+    );
+  },
+
   getFixtureById: (id: string) => {
     return apiClient<FixtureResponse>(
       `/api/v1/fixtures/${id}`

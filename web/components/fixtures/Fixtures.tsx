@@ -18,6 +18,9 @@ import MatchCard from "./FixtureCard";
 import {
   useLiveFixtures,
   useFixturesByDate,
+  useTodaysResults,
+  useYesterdaysResults,
+  useResultsByDate,
 } from "@/lib/queries/fixtures";
 import type { Fixture } from "@/lib/types/fixtures";
 
@@ -44,9 +47,13 @@ const matchPhase = (status: string): TabKey | null => {
 
   const finishedStatuses = [
     "FINISHED",
+    "FT",
+    "FULL_TIME",
+    "MATCH_FINISHED",
     "AFTER_ET",
     "AFTER_PEN",
-    "FULL_TIME",
+    "AFTER_EXTRA_TIME",
+    "AFTER_PENALTIES",
   ];
 
   const upcomingStatuses = [
@@ -70,17 +77,49 @@ const matchPhase = (status: string): TabKey | null => {
 
 const Fixtures = () => {
   const [date, setDate] = useState("");
-
   const [tab, setTab] = useState<TabKey>("live");
   const [query, setQuery] = useState("");
 
-  // Fetch live fixtures only when the Live tab is selected.
+  const today = moment().format("YYYY-MM-DD");
+  const yesterday = moment().subtract(1, "day").format("YYYY-MM-DD");
+
+  const isToday = date === today;
+  const isYesterday = date === yesterday;
+
+  // Live fixtures
   const liveQuery = useLiveFixtures(tab === "live");
 
-  // Fetch fixtures for the selected date on Upcoming/Past tabs.
-  const dateQuery = useFixturesByDate(date, tab !== "live");
+  // Upcoming fixtures
+  const upcomingQuery = useFixturesByDate(
+    date,
+    tab === "upcoming"
+  );
 
-  const activeQuery = tab === "live" ? liveQuery : dateQuery;
+  // Past results
+  const todaysResultsQuery = useTodaysResults(
+    tab === "finished" && isToday
+  );
+
+  const yesterdaysResultsQuery = useYesterdaysResults(
+    tab === "finished" && isYesterday
+  );
+
+  const resultsByDateQuery = useResultsByDate(
+    date,
+    tab === "finished" && Boolean(date) && !isToday && !isYesterday
+  );
+
+  // Select the correct query for the active tab and date.
+  const activeQuery =
+    tab === "live"
+      ? liveQuery
+      : tab === "upcoming"
+        ? upcomingQuery
+        : isToday
+          ? todaysResultsQuery
+          : isYesterday
+            ? yesterdaysResultsQuery
+            : resultsByDateQuery;
 
   const fixtures: Fixture[] = activeQuery.data?.data ?? [];
 
@@ -121,8 +160,8 @@ const Fixtures = () => {
   const loading = activeQuery.isPending;
 
   useEffect(() => {
-  setDate(moment().format("YYYY-MM-DD"));
-}, []);
+    setDate(moment().format("YYYY-MM-DD"));
+  }, []);
 
   return (
     <section className="flex justify-center items-center">
@@ -160,19 +199,26 @@ const Fixtures = () => {
 
             <div className="text-center">
               <div className="font-semibold">
-                {moment(date).format("dddd, MMM D")}
+                {date ? moment(date).format("dddd, MMM D") : "Loading date..."}
               </div>
 
-              {date === moment().format("YYYY-MM-DD") && (
+              {isToday && (
                 <div className="text-xs text-emerald-400">
                   Today
+                </div>
+              )}
+
+              {isYesterday && (
+                <div className="text-xs text-slate-400">
+                  Yesterday
                 </div>
               )}
             </div>
 
             <Button
               onPress={() => shiftDate(1)}
-              className="text-slate-400 bg-transparent hover:text-emerald-400"
+              isDisabled={date === today}
+              className="text-slate-400 bg-transparent hover:text-emerald-400 disabled:opacity-30"
             >
               <ChevronRight className="w-5 h-5" />
             </Button>
@@ -269,7 +315,7 @@ const Fixtures = () => {
           {/* Background refresh indicator */}
           {!loading && activeQuery.isFetching && (
             <p className="text-xs text-slate-500 text-center">
-              Refreshing fixtures...
+              Refreshing {tab === "finished" ? "results" : "fixtures"}...
             </p>
           )}
         </div>

@@ -85,7 +85,7 @@ const FixtureCard = ({ event }: { event: Fixture }) => {
   return (
     <Link
       href={`/fixtures/${event.id}`}
-      className="block rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-lime-700/60 hover:bg-slate-900 transition-all p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-600"
+      className="block rounded-2xl border border-slate-800 bg-slate-900/60 hover:border-emerald-700/60 hover:bg-slate-900 transition-all p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
       aria-label={`${event.homeTeamName} versus ${event.awayTeamName} - View fixture details`}
     >
       {/* League + status */}

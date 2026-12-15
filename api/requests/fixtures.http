@@ -14,4 +14,14 @@ GET {{baseUrl}}/fixtures/date/2026-12-05
 GET {{baseUrl}}/fixtures/REPLACE_WITH_FIXTURE_ID
 
 ### Get fixture events
-GET {{baseUrl}}/fixtures/REPLACE_WITH_FIXTURE_ID/events
+GET {{baseUrl}}/fixtures/cmu75jakm46pckm08jp63clff
+
+
+### Get fixture events today
+GET {{baseUrl}}/fixtures/results/today
+
+### Get fixture events yesterday
+GET {{baseUrl}}/fixtures/results/yesterday
+
+### Get fixture events by date
+GET {{baseUrl}}/fixtures/results/date/2026-12-14

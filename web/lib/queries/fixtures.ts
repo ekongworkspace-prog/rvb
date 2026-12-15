@@ -9,6 +9,17 @@ export const fixtureKeys = {
   byDate: (date: string) =>
     [...fixtureKeys.all, "date", date] as const,
 
+  results: () => [...fixtureKeys.all, "results"] as const,
+
+  todaysResults: () =>
+    [...fixtureKeys.results(), "today"] as const,
+
+  yesterdaysResults: () =>
+    [...fixtureKeys.results(), "yesterday"] as const,
+
+  resultsByDate: (date: string) =>
+    [...fixtureKeys.results(), "date", date] as const,
+
   detail: (id: string) =>
     [...fixtureKeys.all, "detail", id] as const,
 
@@ -21,15 +32,49 @@ export function useLiveFixtures(enabled: boolean = true) {
     queryKey: fixtureKeys.live(),
     queryFn: fixturesApi.getLiveFixtures,
     refetchInterval: 15_000,
-    enabled
+    enabled,
   });
 }
 
-export function useFixturesByDate(date: string,  enabled = true) {
+export function useFixturesByDate(
+  date: string,
+  enabled = true
+) {
   return useQuery({
     queryKey: fixtureKeys.byDate(date),
     queryFn: () => fixturesApi.getFixturesByDate(date),
     enabled: Boolean(date) && enabled,
+    refetchInterval: 30_000,
+  });
+}
+
+export function useTodaysResults(enabled = true) {
+  return useQuery({
+    queryKey: fixtureKeys.todaysResults(),
+    queryFn: fixturesApi.getTodaysResults,
+    enabled,
+    refetchInterval: 30_000,
+  });
+}
+
+export function useYesterdaysResults(enabled = true) {
+  return useQuery({
+    queryKey: fixtureKeys.yesterdaysResults(),
+    queryFn: fixturesApi.getYesterdaysResults,
+    enabled,
+    refetchInterval: 60_000,
+  });
+}
+
+export function useResultsByDate(
+  date: string,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: fixtureKeys.resultsByDate(date),
+    queryFn: () => fixturesApi.getResultsByDate(date),
+    enabled: Boolean(date) && enabled,
+    refetchInterval: 60_000,
   });
 }
 

@@ -9,6 +9,24 @@ class GoalApiService {
     );
   }
 
+  async getTodaysResults() {
+  return goalApiClient.get<FixtureResponse[]>(
+    "/results/today"
+  );
+}
+
+async getYesterdaysResults() {
+  return goalApiClient.get<FixtureResponse[]>(
+    "/results/yesterday"
+  );
+}
+
+async getResultsByDate(date: string) {
+  return goalApiClient.get<FixtureResponse[]>(
+    `/results/date/${date}`
+  );
+}
+
   async getFixturesByDate(date: string) {
     return goalApiClient.get<FixtureResponse[]>(
       `/fixtures/date/${date}`

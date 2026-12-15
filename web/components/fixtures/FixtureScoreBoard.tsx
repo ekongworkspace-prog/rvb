@@ -160,8 +160,8 @@ export default function FixtureScoreboard({
     Number(event.awayTeamScore) > Number(event.homeTeamScore);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-lime-950/30 p-6 sm:p-9">
-      <div className="absolute -right-20 -top-20 w-72 h-72 bg-lime-500/10 rounded-full blur-3xl" />
+    <section className="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 p-6 sm:p-9">
+      <div className="absolute -right-20 -top-20 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl" />
 
       <div className="relative">
         {/* Competition */}

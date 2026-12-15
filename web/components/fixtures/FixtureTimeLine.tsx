@@ -20,7 +20,7 @@ function eventStyle(entry: FixtureEvent) {
   if (type.includes("goal")) {
     return {
       Icon: Target,
-      color: "text-lime-400",
+      color: "text-emerald-400",
     };
   }
 

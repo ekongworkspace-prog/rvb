@@ -23,6 +23,15 @@ const Footer = () => {
           <Link href="/authentication/login" className="hover:text-white transition-colors">Login</Link>
           <Link href="/authentication/register" className="hover:text-white transition-colors">Sign up</Link>
         </div>
+        <div className="flex flex-wrap items-center gap-4 text-sm text-slate-400">
+  <Link href="/privacy" className="transition hover:text-emerald-400">
+    Privacy Policy
+  </Link>
+
+  <Link href="/terms" className="transition hover:text-emerald-400">
+    Terms of Use
+  </Link>
+</div>
         <div className="text-xs text-slate-600">© 2026 RivalBet. Bet responsibly.</div>
       </div>
     </footer>

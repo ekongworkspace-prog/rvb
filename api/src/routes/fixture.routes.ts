@@ -14,6 +14,29 @@ router.get(
   )
 );
 
+// Results today
+router.get(
+  "/results/today",
+  asyncHandler((req, res) =>
+    fixtureController.getTodaysResults(req, res)
+  )
+);
+// Results yesterday
+router.get(
+  "/results/yesterday",
+  asyncHandler((req, res) =>
+    fixtureController.getYesterdaysResults(req, res)
+  )
+);
+
+// Results by date
+router.get(
+  "/results/date/:date",
+  asyncHandler((req, res) =>
+    fixtureController.getResultsByDate(req, res)
+  )
+);
+
 // Fixtures by date
 router.get(
   "/date/:date",
